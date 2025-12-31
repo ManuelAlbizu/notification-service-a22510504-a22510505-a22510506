@@ -1,0 +1,29 @@
+services:
+  notification_db:
+    image: postgres:17
+    restart: always
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: notification_user
+      POSTGRES_PASSWORD: notification_pass
+    ports:
+      - "5435:5432"
+    networks:
+      - restaurant-network
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - notification_db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notification_db:5432/notification_db
+    ports:
+      - "8083:8083"
+    networks:
+      - restaurant-network
+
+networks:
+  restaurant-network:
+    external: true
